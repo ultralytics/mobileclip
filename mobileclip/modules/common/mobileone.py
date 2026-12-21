@@ -178,8 +178,8 @@ class MobileOneBlock(nn.Module):
 
     def reparameterize(self):
         """Following works like `RepVGG: Making VGG-style ConvNets Great Again` - https://arxiv.org/pdf/2101.03697.pdf.
-        We re-parameterize multi-branched architecture used at training time to obtain a plain CNN-like
-        structure for inference.
+        We re-parameterize multi-branched architecture used at training time to obtain a plain CNN-like structure
+        for inference.
         """
         if self.inference_mode:
             return
