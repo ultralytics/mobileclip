@@ -2,7 +2,7 @@
 
 [build-system]
 # Define the build dependencies and backend for packaging
-requires = ["setuptools>=83.0.0", "wheel"]
+requires = ["setuptools>=70", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -38,7 +38,7 @@ classifiers = [
 
 # Core package dependencies
 dependencies = [
-    "open-clip-torch>=3.3.0", # Open-source implementation of CLIP
+    "open-clip-torch>=2.20.0", # Open-source implementation of CLIP
     "timm>=0.9.5",            # PyTorch Image Models
 ]
 
