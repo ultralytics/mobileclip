@@ -1,7 +1,5 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
 Ultralytics fork of Apple's [ml-mobileclip](https://github.com/apple/ml-mobileclip) (AGPL-3.0; the released weights and data keep Apple's terms in `LICENSE_weights_data`). It packages MobileCLIP — fast image-text models for zero-shot inference on mobile hardware — as the `mobileclip` pip package, alongside DataCompDR training recipes, zero-shot ImageNet evaluation, and a SwiftUI iOS demo app.
 
 ## Core Principles (CRITICAL)
@@ -34,7 +32,7 @@ After opening a PR:
 # Install in editable mode with CPU torch wheels (never bare pip install);
 # CI does the same with torch pinned to the matrix version plus pytest
 pip install uv
-uv pip install --system -e . torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
+uv pip install -e . torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
 
 # Tests: none exist. CI (.github/workflows/ci.yml) only verifies the editable install
 # succeeds; it installs pytest but defines no test step, and there is no coverage setup.
@@ -62,4 +60,4 @@ Ultralytics fork of Apple's [ml-mobileclip](https://github.com/apple/ml-mobilecl
 - Code files (Python, shell, Swift, YAML, `pyproject.toml` — not Markdown or JSON) carry an `Ultralytics 🚀 AGPL-3.0 License` header comment at the top, after any shebang — Ultralytics Actions adds them automatically; don't add or revert them manually. Preserve the original Apple copyright notices that follow in files that have them.
 - Google-style docstrings (Args/Returns sections); Ruff/docformatter/Prettier formatting is enforced by the `format.yml` auto-commit, so don't hand-fight its output.
 - There are no tests to run; `hf_dataset_example.py` streams data from Hugging Face over the live network, and `training/` run scripts expect local DataCompDR shards plus multi-node `torchrun`, so don't invoke either for validation.
-- No version-bump or release process: `version = "0.1.0"` in `pyproject.toml` is static and PRs don't change it. Dependabot updates pip and GitHub Actions dependencies weekly under the `dependencies` label.
+- No version-bump or release process: `version = "0.1.0"` in `pyproject.toml` is static and PRs don't change it.
