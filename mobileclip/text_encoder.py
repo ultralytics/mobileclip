@@ -144,8 +144,7 @@ class TextTransformer(nn.Module):
         # Build mask with full attention between the tokens
         # pytorch uses additive attention mask; fill with -inf
         batch_size, context_length = text_tokens.shape
-        # full_like follows the device of the input in traced models too
-        mask = torch.full_like(text_tokens[:1].T.expand(-1, context_length), float("-inf"), dtype=torch.float32)
+        mask = text_tokens.new_full((context_length, context_length), float("-inf"), dtype=torch.float32)
         mask = mask.triu(1)  # zero out the lower diagonal
         mask = mask.unsqueeze(0)  # add dummy batch dimension
         mask = mask.expand(batch_size, -1, -1)
