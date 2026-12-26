@@ -139,15 +139,14 @@ class TextTransformer(nn.Module):
         return token_emb
 
     @staticmethod
-    @torch.jit.script  # use scripting to avoid device constant
     def build_attention_mask(text_tokens: torch.Tensor) -> Tensor:
         """Build causal attention mask [batch_size, context_length, context_length]."""
         # Build mask with full attention between the tokens
         # pytorch uses additive attention mask; fill with -inf
         batch_size, context_length = text_tokens.shape
-        mask = torch.empty(context_length, context_length, device=text_tokens.device, dtype=torch.float32)
-        mask.fill_(float("-inf"))
-        mask.triu_(1)  # zero out the lower diagonal
+        # full_like follows the device of the input in traced models too
+        mask = torch.full_like(text_tokens[:1].T.expand(-1, context_length), float("-inf"), dtype=torch.float32)
+        mask = mask.triu(1)  # zero out the lower diagonal
         mask = mask.unsqueeze(0)  # add dummy batch dimension
         mask = mask.expand(batch_size, -1, -1)
         return mask

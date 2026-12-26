@@ -6,8 +6,9 @@
 from __future__ import annotations
 
 import torch
-from timm.models.layers import DropPath, trunc_normal_
 from torch import nn
+from torch.nn.init import trunc_normal_
+from torchvision.ops import StochasticDepth
 
 from mobileclip.modules.common.mobileone import MobileOneBlock
 
@@ -241,7 +242,7 @@ class RepMixerBlock(nn.Module):
         )
 
         # Drop Path
-        self.drop_path = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
+        self.drop_path = StochasticDepth(drop_path, "row") if drop_path > 0.0 else nn.Identity()
 
         # Layer Scale
         self.use_layer_scale = use_layer_scale

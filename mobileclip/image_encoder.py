@@ -6,10 +6,9 @@
 #
 from typing import Any
 
-from timm.models import create_model
 from torch import nn
 
-from mobileclip import models  # noqa added to register models
+from mobileclip import models
 from mobileclip.modules.image.image_projection import GlobalPool2D
 
 
@@ -24,7 +23,7 @@ class MCi(nn.Module):
             self.projection_dim = kwargs.get("projection_dim")
 
         # Create model
-        self.model = create_model(model_name, projection_dim=self.projection_dim)
+        self.model = getattr(models, model_name)(projection_dim=self.projection_dim)
 
         # Build out projection head.
         if self.projection_dim is not None and hasattr(self.model, "head"):

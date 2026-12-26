@@ -7,19 +7,18 @@
 
 from __future__ import annotations
 
-import open_clip
+from clip.simple_tokenizer import SimpleTokenizer
 from torch import Tensor, nn
 
 
 class ClipTokenizer(nn.Module):
-    """Wrap an OpenCLIP tokenizer for a MobileCLIP configuration."""
+    """Wrap the CLIP tokenizer for a MobileCLIP configuration."""
 
     def __init__(self, cfg, *args, **kwargs):
-        """Initialize the configured OpenCLIP tokenizer."""
+        """Initialize the CLIP tokenizer."""
         super().__init__()
         self.context_length = cfg["text_cfg"]["context_length"]
-        model_name = getattr(cfg["text_cfg"], "open_clip_tokenizer", "ViT-B-16")
-        self.tokenizer = open_clip.get_tokenizer(model_name)
+        self.tokenizer = SimpleTokenizer()
 
     def get_vocab_size(self) -> int:
         """Return the tokenizer vocabulary size."""
@@ -31,13 +30,11 @@ class ClipTokenizer(nn.Module):
 
     def get_eot_token(self) -> int:
         """Return the end-of-text token ID."""
-        # Tokenizing an empty string returns a list [sot_id, eot_id]
-        return self.tokenizer("")[1]
+        return self.tokenizer.eot_token_id
 
     def get_sot_token(self) -> int:
         """Return the start-of-text token ID."""
-        # Tokenizing an empty string returns a list [sot_id, eot_id]
-        return self.tokenizer("")[0]
+        return self.tokenizer.sot_token_id
 
     def forward(self, input_sentence: str, *args, **kwargs) -> Tensor:
         """Tokenize a sentence to the configured context length."""

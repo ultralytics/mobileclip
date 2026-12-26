@@ -38,8 +38,9 @@ classifiers = [
 
 # Core package dependencies
 dependencies = [
-    "open-clip-torch>=2.20.0", # Open-source implementation of CLIP
-    "timm>=0.9.5",            # PyTorch Image Models
+    "clip @ git+https://github.com/ultralytics/CLIP.git",  # Tokenizer
+    "torch",                  # PyTorch deep learning framework
+    "torchvision",            # Computer vision library for PyTorch
 ]
 
 [project.optional-dependencies]
