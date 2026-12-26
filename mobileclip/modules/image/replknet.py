@@ -8,8 +8,8 @@
 from __future__ import annotations
 
 import torch
-from timm.models.layers import SqueezeExcite
 from torch import nn
+from torchvision.ops import SqueezeExcitation
 
 __all__ = ["ReparamLargeKernelConv"]
 
@@ -62,7 +62,7 @@ class ReparamLargeKernelConv(nn.Module):
 
         # Check if SE is requested
         if use_se:
-            self.se = SqueezeExcite(out_channels, rd_ratio=0.25)
+            self.se = SqueezeExcitation(out_channels, out_channels // 4)
         else:
             self.se = nn.Identity()
 

@@ -44,14 +44,14 @@ uvx ruff format . && uvx ruff check --fix .
 uvx codespell # reads [tool.codespell] in pyproject.toml
 ```
 
-CI (`ci.yml`) runs on push and PRs to `main` with a matrix of Python {3.11, 3.13} × torch {2.5.0, 2.8.0}; the package itself declares `requires-python >=3.8` in `pyproject.toml`.
+CI (`ci.yml`) runs on push and PRs to `main` with a matrix of Python {3.11, 3.13} × torch {2.6.0, 2.8.0}; the package itself declares `requires-python >=3.8` in `pyproject.toml`.
 
 ## Architecture
 
 Ultralytics fork of Apple's [ml-mobileclip](https://github.com/apple/ml-mobileclip), repackaged as a `pyproject.toml`-based pip package named `mobileclip` (version `0.1.0`). There is no release or publish workflow — the package is not on PyPI and installs are from source, so PRs never trigger a release.
 
 - Public API is two functions in `mobileclip/__init__.py`: `create_model_and_transforms()` (returns `(model, None, preprocess)`) and `get_tokenizer()`. Both resolve a per-model JSON config from `mobileclip/configs/` (`mobileclip_s0/s1/s2/b.json`) — supporting a new variant means adding a config there, not new code.
-- `mobileclip/clip.py` `CLIP` composes the two towers: `MCi` image encoder (`image_encoder.py`, backed by `models/mci.py` and `models/vit.py` on top of timm) and `TextTransformer` (`text_encoder.py`). Reusable blocks live in `mobileclip/modules/`; `modules/common/mobileone.py:reparameterize_model()` folds re-parameterizable branches for inference and is part of the documented API.
+- `mobileclip/clip.py` `CLIP` composes the two towers: `MCi` image encoder (`image_encoder.py`, backed by `models/mci.py` and `models/vit.py`) and `TextTransformer` (`text_encoder.py`). Reusable blocks live in `mobileclip/modules/`; `modules/common/mobileone.py:reparameterize_model()` folds re-parameterizable branches for inference and is part of the documented API.
 - Only `mobileclip*` packages ship (`[tool.setuptools]` in `pyproject.toml`). `training/` (OpenCLIP patch + DataCompDR configs), `eval/zeroshot_imagenet.py` (needs the `full` extra for clip-benchmark), `results/*.jsonl` (eval metrics), and `ios_app/` (Swift/Xcode demo, untouched by Python CI) sit outside the package.
 - Pretrained checkpoints are not in the repo; `get_pretrained_models.sh` downloads them from Apple's CDN into `checkpoints/`.
 

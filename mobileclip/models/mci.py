@@ -9,35 +9,12 @@ import copy
 from functools import partial
 
 import torch
-from timm.data import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD
-from timm.models import register_model
-from timm.models.layers import DropPath, trunc_normal_
 from torch import nn
+from torch.nn.init import trunc_normal_
+from torchvision.ops import StochasticDepth
 
 from mobileclip.modules.common.mobileone import MobileOneBlock
 from mobileclip.modules.image.replknet import ReparamLargeKernelConv
-
-
-def _cfg(url="", **kwargs):
-    return {
-        "url": url,
-        "num_classes": 1000,
-        "input_size": (3, 256, 256),
-        "pool_size": None,
-        "crop_pct": 0.95,
-        "interpolation": "bicubic",
-        "mean": IMAGENET_DEFAULT_MEAN,
-        "std": IMAGENET_DEFAULT_STD,
-        "classifier": "head",
-        **kwargs,
-    }
-
-
-default_cfgs = {
-    "fastvit_t": _cfg(crop_pct=0.9),
-    "fastvit_s": _cfg(crop_pct=0.9),
-    "fastvit_m": _cfg(crop_pct=0.95),
-}
 
 
 def convolutional_stem(in_channels: int, out_channels: int, inference_mode: bool = False) -> nn.Sequential:
@@ -538,7 +515,7 @@ class RepMixerBlock(nn.Module):
         )
 
         # Drop Path
-        self.drop_path = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
+        self.drop_path = StochasticDepth(drop_path, "row") if drop_path > 0.0 else nn.Identity()
 
         # Layer Scale
         self.use_layer_scale = use_layer_scale
@@ -601,7 +578,7 @@ class AttentionBlock(nn.Module):
         )
 
         # Drop path
-        self.drop_path = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
+        self.drop_path = StochasticDepth(drop_path, "row") if drop_path > 0.0 else nn.Identity()
 
         # Layer Scale
         self.use_layer_scale = use_layer_scale
@@ -822,7 +799,6 @@ class FastViT(nn.Module):
         return cls_out
 
 
-@register_model
 def mci0(pretrained=False, **kwargs):
     """Instantiate MCi0 model variant."""
     layers = [2, 6, 10, 2]
@@ -842,13 +818,11 @@ def mci0(pretrained=False, **kwargs):
         se_downsamples=se_downsamples,
         **kwargs,
     )
-    model.default_cfg = default_cfgs["fastvit_s"]
     if pretrained:
         raise ValueError("Functionality not implemented.")
     return model
 
 
-@register_model
 def mci1(pretrained=False, **kwargs):
     """Instantiate MCi1 model variant."""
     layers = [4, 12, 20, 4]
@@ -868,13 +842,11 @@ def mci1(pretrained=False, **kwargs):
         se_downsamples=se_downsamples,
         **kwargs,
     )
-    model.default_cfg = default_cfgs["fastvit_s"]
     if pretrained:
         raise ValueError("Functionality not implemented.")
     return model
 
 
-@register_model
 def mci2(pretrained=False, **kwargs):
     """Instantiate MCi2 model variant."""
     layers = [4, 12, 24, 4]
@@ -894,7 +866,6 @@ def mci2(pretrained=False, **kwargs):
         se_downsamples=se_downsamples,
         **kwargs,
     )
-    model.default_cfg = default_cfgs["fastvit_m"]
     if pretrained:
         raise ValueError("Functionality not implemented.")
     return model

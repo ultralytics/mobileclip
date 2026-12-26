@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-from timm.models import register_model
 from torch import Tensor, nn
 
 from mobileclip import logger
@@ -379,7 +378,6 @@ class VisionTransformer(nn.Module):
             return prediction
 
 
-@register_model
 def vit_b16(pretrained=False, **kwargs):
     """Create the ViT-B/16 image encoder."""
     # Vision transformer config
